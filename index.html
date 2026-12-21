@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登入即跳 Meme 網站</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: 400px;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid #475569;
+      color: var(--muted);
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--danger);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .dashboard {
+      display: none;
+      text-align: center;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      min-height: 1.2em;
+    }
+
+    /* Meme 彈窗樣式 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.92);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .meme-box {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 14px 0 18px;
+      border: 1px dashed #475569;
+    }
+
+    .meme-emoji {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .meme-caption {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .meme-img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- 登入卡片 -->
+  <div class="card" id="loginCard">
+    <h1>歡迎回來</h1>
+    <p class="subtitle">輸入帳號密碼，登入後立刻跳出 Meme</p>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">帳號</label>
+        <input type="text" id="username" placeholder="隨便輸入一個名字" required />
+      </div>
+      <div class="form-group">
+        <label for="password">密碼</label>
+        <input type="password" id="password" placeholder="輸入任意密碼" required />
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+      <button type="submit">立即登入</button>
+    </form>
+  </div>
+
+  <!-- 登入後主畫面 -->
+  <div class="card dashboard" id="dashboardCard">
+    <h1 id="welcomeText">嗨！</h1>
+    <p class="subtitle">你已經成功登入了</p>
+    <button type="button" id="reopenMemeBtn">再跳一次 Meme</button>
+    <button type="button" class="btn-logout" id="logoutBtn">登出</button>
+  </div>
+
+  <!-- Meme 彈窗 -->
+  <div class="modal-backdrop" id="memeModal" role="dialog" aria-modal="true" aria-labelledby="memeTitle">
+    <div class="modal">
+      <h2 id="memeTitle">今日份 Meme 報到</h2>
+      <div class="meme-box">
+        <img id="memeImg" class="meme-img" alt="Meme 圖片" />
+        <span class="meme-emoji" id="memeEmoji">💻🔥</span>
+        <p class="meme-caption" id="memeCaption">
+          原本只想改一行 CSS，結果整個版面都在跳探戈。
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="nextMemeBtn">換一張</button>
+        <button type="button" id="closeMemeBtn">收下笑聲</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 你可以在這裡自由擴充 Meme 清單（也可加上 img 網址）
+    const MEMES = [
+      {
+        emoji: "🐛➡️✨",
+        caption: "這不是 Bug，這是尚未被理解的『動態功能』。"
+      },
+      {
+        emoji: "☕⏰",
+        caption: "早上 9 點：今天進度一定超快。下午 5 點：我剛剛在忙什麼？"
+      },
+      {
+        emoji: "💾❓",
+        caption: "存檔了嗎？存了。重新整理怎麼沒變？因為你改錯資料夾了。"
+      },
+      {
+        emoji: "🧠💥",
+        caption: "文件寫得清清楚楚，但我選擇先猜猜看。"
+      },
+      {
+        emoji: "🎉🚀",
+        caption: "恭喜登入成功！今日份快樂已送達。"
+      }
+    ];
+
+    const loginCard = document.getElementById("loginCard");
+    const dashboardCard = document.getElementById("dashboardCard");
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const errorMsg = document.getElementById("errorMsg");
+    const welcomeText = document.getElementById("welcomeText");
+
+    const memeModal = document.getElementById("memeModal");
+    const memeImg = document.getElementById("memeImg");
+    const memeEmoji = document.getElementById("memeEmoji");
+    const memeCaption = document.getElementById("memeCaption");
+
+    const nextMemeBtn = document.getElementById("nextMemeBtn");
+    const closeMemeBtn = document.getElementById("closeMemeBtn");
+    const reopenMemeBtn = document.getElementById("reopenMemeBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    let lastIndex = -1;
+
+    function renderRandomMeme() {
+      let idx = Math.floor(Math.random() * MEMES.length);
+      if (MEMES.length > 1 && idx === lastIndex) {
+        idx = (idx + 1) % MEMES.length;
+      }
+      lastIndex = idx;
+
+      const item = MEMES[idx];
+      memeEmoji.textContent = item.emoji || "😂";
+      memeCaption.textContent = item.caption;
+
+      if (item.img) {
+        memeImg.src = item.img;
+        memeImg.style.display = "block";
+      } else {
+        memeImg.removeAttribute("src");
+        memeImg.style.display = "none";
+      }
+    }
+
+    function openMemeModal() {
+      renderRandomMeme();
+      memeModal.classList.add("active");
+    }
+
+    function closeMemeModal() {
+      memeModal.classList.remove("active");
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = usernameInput.value.trim();
+      const pass = passwordInput.value;
+
+      if (!name || !pass) {
+        errorMsg.textContent = "請輸入帳號與密碼。";
+        return;
+      }
+
+      errorMsg.textContent = "";
+      welcomeText.textContent = `嗨，${name}！`;
+      loginCard.style.display = "none";
+      dashboardCard.style.display = "block";
+
+      // 登入後立即跳出 Meme
+      openMemeModal();
+    });
+
+    nextMemeBtn.addEventListener("click", renderRandomMeme);
+    closeMemeBtn.addEventListener("click", closeMemeModal);
+    reopenMemeBtn.addEventListener("click", openMemeModal);
+
+    memeModal.addEventListener("click", (e) => {
+      if (e.target === memeModal) {
+        closeMemeModal();
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      closeMemeModal();
+      dashboardCard.style.display = "none";
+      loginCard.style.display = "block";
+      passwordInput.value = "";
+    });
+  </script>
+</body>
+</html>
